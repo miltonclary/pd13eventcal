@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PD13 Event Calendar</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <style>
         * {
             margin: 0;
@@ -884,7 +884,7 @@
         <div class="header">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div style="display: flex; align-items: center; gap: 15px;">
-                    <img src="src/Lisa-Circular-PD-Logo-1-MIN.png" alt="PD13 Logo" width="62.5" height="62.5">
+                    <img src="Lisa-Circular-PD-Logo-1-MIN.png" alt="PD13 Logo" width="62.5" height="62.5">
                     <div>
                         <h1 style="margin: 0;">PD13 Event Calendar</h1>
                         <p style="margin: 5px 0 0 0;">Enhanced volunteer opportunity management system</p>
@@ -899,10 +899,10 @@
         </div>
 
         <div class="admin-panel" id="adminPanel" style="display: none;">
-            <button class="btn btn-success" onclick="openEventModal()"><i class="fa fa-plus"></i> Create New Event</button>
-            <button class="btn btn-warning" onclick="viewAllSignups()"><i class="fa fa-list"></i> View All Signups</button>
-            <button class="btn btn-secondary" onclick="openTagManagementModal()"><i class="fa fa-tags"></i> Manage Tags</button>
-            <button class="btn btn-secondary" onclick="openCategoryManagement()"><i class="fa fa-folder"></i> Manage Categories</button>
+            <button class="btn btn-success" onclick="openEventModal()">➕ Create New Event</button>
+            <button class="btn btn-warning" onclick="viewAllSignups()">📋 View All Signups</button>
+            <button class="btn btn-secondary" onclick="openTagManagementModal()">🏷️ Manage Tags</button>
+            <button class="btn btn-secondary" onclick="openCategoryManagement()">📁 Manage Categories</button>
         </div>
 
         <div class="main-content">
@@ -1006,7 +1006,9 @@
 
                 <div class="form-group">
                     <label>Volunteer Positions</label>
-                    <div class="position-management">
+                    <div class="
+
+position-management">
                         <div class="position-form">
                             <div class="form-group">
                                 <label for="positionName">Position Name</label>
@@ -1038,7 +1040,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary" id="eventSubmitButton">Create Event</button>
-                <button type="button" class="btn btn-secondary" onclick="generateEmailLink()"><i class="fa fa-envelope"></i> Generate Email Link</button>
+                <button type="button" class="btn btn-secondary" onclick="generateEmailLink()">📧 Generate Email Link</button>
             </form>
         </div>
     </div>
@@ -1103,7 +1105,7 @@
     <div id="categoryManagementModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fa fa-folder"></i> Manage Categories</h2>
+                <h2><i class="fas fa-folder"></i> Manage Categories</h2>
                 <span class="close" onclick="closeCategoryManagement()">&times;</span>
             </div>
             <div class="modal-body">
@@ -1160,13 +1162,13 @@
 
         // Admin users
         const adminUsers = {
-            "jonesdi@pd13.state.fl.us": {
-                password: "PD13isGreat!",
+            "jonesdi@flpd13.gov": {
+                password: "DirCom%2025",
                 name: "Dionne Jones - Chief Strategy Officer",
                 role: "admin"
             },
-            "johnsona@pd13.state.fl.us": {
-                password: "PD13isGreat!",
+            "johnsona@flpd13.gov": {
+                password: "DirCom%2025",
                 name: "Alexandra Johnson - Social Media/Content Creator",
                 role: "admin"
             }
@@ -1184,31 +1186,90 @@
             { name: "Food Service", color: "#1ABC9C" }
         ];
 
-        // Initialize app
-                async function init() {
+        // Categories array
+        let categories = [
+            {
+                id: "community_celebrations",
+                name: "Community Celebrations",
+                color: "#FF6B6B",
+                description: "Community festivals, parades, and public celebrations"
+            },
+            {
+                id: "service_volunteer",
+                name: "Service & Volunteer",
+                color: "#4ECDC4",
+                description: "Community service projects and volunteer opportunities"
+            },
+            {
+                id: "educational_awareness",
+                name: "Educational & Awareness",
+                color: "#45B7D1",
+                description: "Educational programs and awareness campaigns"
+            },
+            {
+                id: "civic_engagement",
+                name: "Civic Engagement",
+                color: "#96CEB4",
+                description: "Town halls, public meetings, and civic participation"
+            },
+            {
+                id: "office_sponsored",
+                name: "Office Sponsored",
+                color: "#FFEAA7",
+                description: "Events directly sponsored or organized by PD13"
+            }
+        ];
+
+        // Enhanced init function with URL parameter navigation
+        async function init() {
             await loadData();
             setupEventForm();
             setupAdminLoginForm();
             setupSignupForm();
             setupCancelSignupForm();
-            renderCalendar();
             renderTagSelection();
             renderExistingTags();
             updateEventForm();
             updateCalendarLegend();
             
+            // Check for URL parameters to navigate to specific month/year
+            parseURLParameters();
+            
+            renderCalendar();
+            
             // Set default public access
             loginAs('public');
         }
 
+        // NEW: Parse URL parameters for month navigation
+        function parseURLParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const monthParam = urlParams.get('month');
+            
+            if (monthParam) {
+                // Expected format: YYYY-MM (e.g., "2025-09")
+                const [year, month] = monthParam.split('-');
+                
+                if (year && month) {
+                    const targetYear = parseInt(year, 10);
+                    const targetMonth = parseInt(month, 10) - 1; // JavaScript months are 0-indexed
+                    
+                    // Validate year and month
+                    if (targetYear >= 2024 && targetYear <= 2030 && targetMonth >= 0 && targetMonth <= 11) {
+                        currentDate = new Date(targetYear, targetMonth, 1);
+                        console.log(`Calendar navigated to: ${monthParam} (${targetYear}-${targetMonth + 1})`);
+                    } else {
+                        console.warn(`Invalid month parameter: ${monthParam}`);
+                    }
+                }
+            }
+        }
 
-
-// Initialize the application
-init().catch(err => console.error('Initialization failed:', err));
-
+        // Initialize the application
+        init().catch(err => console.error('Initialization failed:', err));
 
         // Data persistence functions
-                async function saveData() {
+        async function saveData() {
             try {
                 const data = { events, signups, tags, categories };
                 const response = await fetch('http://10.172.1.63:3000/api/data', {
@@ -1223,9 +1284,7 @@ init().catch(err => console.error('Initialization failed:', err));
             }
         }
 
-
-
-                async function loadData() {
+        async function loadData() {
             try {
                 const response = await fetch('http://10.172.1.63:3000/api/data');
                 if (!response.ok) throw new Error('Failed to load data');
@@ -1233,22 +1292,17 @@ init().catch(err => console.error('Initialization failed:', err));
                 events = data.events || [];
                 signups = data.signups || {};
                 tags = data.tags || [];
-                categories = data.categories || [];
+                if (data.categories && data.categories.length > 0) {
+                    categories = data.categories;
+                }
             } catch (err) {
                 console.error('Error loading data:', err);
                 alert('Failed to load data from server. Using default data.');
                 events = [];
                 signups = {};
                 tags = [];
-                categories = [];
             }
         }
-
-
-
-
-
-
 
         // Authentication functions
         function showAdminLogin() {
@@ -1497,11 +1551,8 @@ init().catch(err => console.error('Initialization failed:', err));
             if (positionIndex !== -1) {
                 eventPositions[positionIndex].slots = newSlots;
                 console.log(`Slots for position ID ${positionId} (name: ${eventPositions[positionIndex].name}) updated to ${newSlots} in temporary eventPositions array.`);
-                // Optional: Could re-render just this item or the list for visual consistency if needed,
-                // but the array is updated, which is what matters for the final save.
             } else {
                 console.error(`Position with ID ${positionId} not found in eventPositions array.`);
-                // This case should ideally not happen if data-attributes are set correctly.
             }
         }
  
@@ -1619,7 +1670,7 @@ init().catch(err => console.error('Initialization failed:', err));
 
             if (confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
                 categories = categories.filter(category => category.id !== categoryId);
-                saveCategories(categories);
+                saveData();
                 displayCategories();
                 updateEventForm();
                 updateCalendarLegend();
@@ -1667,7 +1718,7 @@ init().catch(err => console.error('Initialization failed:', err));
                         categories.push(newCategory);
                     }
 
-                    saveCategories(categories);
+                    saveData();
                     displayCategories();
                     updateEventForm();
                     updateCalendarLegend();
@@ -1775,7 +1826,9 @@ init().catch(err => console.error('Initialization failed:', err));
             let loopDate = new Date(firstCellDate);
             while (loopDate <= lastCellDate) {
                 const dayElement = document.createElement('div');
-                dayElement.className = 'calendar-day';
+                dayElement
+
+.className = 'calendar-day';
 
                 const dayNumber = document.createElement('div');
                 dayNumber.className = 'day-number';
@@ -1861,10 +1914,8 @@ init().catch(err => console.error('Initialization failed:', err));
                 }
                 renderEventPositions();
 
-
                 // Load existing tags
                 populateTagSelection(eventToEdit.tags || []);
-
 
             } else {
                 editingEventId = null;
@@ -1895,8 +1946,7 @@ init().catch(err => console.error('Initialization failed:', err));
             document.getElementById('eventSubmitButton').textContent = 'Create Event';
         }
 
-function populateTagSelection(selectedEventTags = []) {
-
+        function populateTagSelection(selectedEventTags = []) {
             const container = document.getElementById('tagSelectionContainer');
             if (!container) return;
             
@@ -1951,7 +2001,6 @@ function populateTagSelection(selectedEventTags = []) {
             }
         }
 
-
         function getSelectedTagsFromDOM() {
             const selectedItems = document.querySelectorAll('#tagSelectionContainer .tag-selection-item.selected');
             return Array.from(selectedItems).map(item => item.getAttribute('data-tag-id'));
@@ -1962,7 +2011,8 @@ function populateTagSelection(selectedEventTags = []) {
             div.textContent = text;
             return div.innerHTML;
         }
-function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
+
+        function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
             if (!dateString) return null;
             const parts = dateString.split('-');
             if (parts.length === 3) {
@@ -2064,9 +2114,9 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
                         `).join('') : '<p>No signups yet</p>'}
                     </div>
                     <div style="display: flex; gap: 10px; margin-top: 15px;">
-                        <button class="btn btn-primary" onclick="closeModal('eventDetailsModal'); openEventModal(${event.id});"><i class="fa fa-edit"></i> Edit Event</button>
-                        <button class="btn btn-warning" onclick="generateEventEmail(${event.id})"><i class="fa fa-envelope"></i> Email Event Details</button>
-                        <button class="btn btn-danger" onclick="deleteEvent(${event.id})"><i class="fa fa-trash"></i> Delete Event</button>
+                        <button class="btn btn-primary" onclick="closeModal('eventDetailsModal'); openEventModal(${event.id});">✏️ Edit Event</button>
+                        <button class="btn btn-warning" onclick="generateEventEmail(${event.id})">📧 Email Event Details</button>
+                        <button class="btn btn-danger" onclick="deleteEvent(${event.id})">🗑️ Delete Event</button>
                     </div>
                 ` : ''}
             `;
@@ -2205,6 +2255,7 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
             console.log('Email notification sent:', emailBody);
         }
 
+        // ENHANCED: Generate Email Link with Month Navigation
         function generateEmailLink() {
             const title = document.getElementById('eventTitle').value;
             const date = document.getElementById('eventDate').value;
@@ -2216,20 +2267,40 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
                 return;
             }
 
+            // Parse event date to get year and month
+            const eventDate = parseLocalDate(date);
+            const eventYear = eventDate.getFullYear();
+            const eventMonth = String(eventDate.getMonth() + 1).padStart(2, '0'); // Convert to 1-based month with leading zero
+            const monthParam = `${eventYear}-${eventMonth}`;
+
             const subject = `New Event: ${title}`;
-            const body = `Event Details:\n\nTitle: ${title}\nDate: ${parseLocalDate(date).toLocaleDateString()}\nTime: ${time}\nDescription: ${description}\n\nTo sign up for this event, visit our calendar at:\nhttp://10.172.1.63:3000\n\nPlease check the internal calendar for more details and to sign up.`;
+            const calendarUrl = `http://10.172.1.63:3000/pd13eventcal.html?month=${monthParam}`;
+            const body = `Event Details:\n\nTitle: ${title}\nDate: ${eventDate.toLocaleDateString()}\nTime: ${time}\nDescription: ${description}\n\nTo sign up for this event, visit our calendar at:\n${calendarUrl}\n\nThe calendar will open directly to ${eventDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}.`;
 
             const emailLink = `mailto:clarym@pd13.state.fl.us?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-            window.open(emailLink);
+            
+            // Use window.location.href instead of window.open for better email client compatibility
+            window.location.href = emailLink;
         }
 
+        // ENHANCED: Generate Event Email with Month Navigation
         function generateEventEmail(eventId) {
             const event = events.find(e => e.id === eventId);
-            const subject = `Event Reminder: ${event.title}`;
-            const body = `Event Details:\n\nTitle: ${event.title}\nDate: ${parseLocalDate(event.date).toLocaleDateString()}\nTime: ${event.time}\nDescription: ${event.description}\n\nCurrent signups: ${signups[event.id] ? signups[event.id].length : 0}/${event.slots}\n\nTo sign up for this event, visit our calendar at:\nhttp://10.172.1.63:3000`;
+            
+            // Parse event date to get year and month
+            const eventDate = parseLocalDate(event.date);
+            const eventYear = eventDate.getFullYear();
+            const eventMonth = String(eventDate.getMonth() + 1).padStart(2, '0'); // Convert to 1-based month with leading zero
+            const monthParam = `${eventYear}-${eventMonth}`;
 
-            const emailLink = `mailto:staff@company.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-            window.open(emailLink);
+            const subject = `Event Reminder: ${event.title}`;
+            const calendarUrl = `http://10.172.1.63:3000/pd13eventcal.html?month=${monthParam}`;
+            const body = `Event Details:\n\nTitle: ${event.title}\nDate: ${eventDate.toLocaleDateString()}\nTime: ${event.time}\nDescription: ${event.description}\n\nCurrent signups: ${signups[event.id] ? signups[event.id].length : 0}/${event.slots}\n\nTo sign up for this event, visit our calendar at:\n${calendarUrl}\n\nThe calendar will open directly to ${eventDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}.`;
+
+            const emailLink = `mailto:pdmsgfromadmin@flpd13.gov?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            // Use window.location.href instead of window.open for better email client compatibility
+            window.location.href = emailLink;
         }
 
         function deleteEvent(eventId) {
@@ -2303,7 +2374,7 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
             let html = `
                 <div class="signup-sections">
                     <div class="upcoming-events-section">
-                        <h3><i class="fa fa-calendar"></i> Upcoming Events (${upcomingEvents.length})</h3>
+                        <h3>📅 Upcoming Events (${upcomingEvents.length})</h3>
                         <div class="events-list">
                             ${upcomingEvents.length > 0 ? upcomingEvents.map(event => {
                                 const eventSignups = signups[event.id] || [];
@@ -2325,7 +2396,7 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
                     </div>
 
                     <div class="archive-section">
-                        <h3><i class="fa fa-archive"></i> Archive - Past Events (${pastEvents.length})</h3>
+                        <h3>📁 Archive - Past Events (${pastEvents.length})</h3>
                         <div class="events-list">
                             ${pastEvents.length > 0 ? pastEvents.map(event => {
                                 const eventSignups = signups[event.id] || [];
@@ -2372,7 +2443,7 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
                         <p><strong>Time:</strong> ${event.time}</p>
                         <p><strong>Category:</strong> ${categories.find(c => c.id === event.category)?.name || 'Uncategorized'}</p>
                         <p><strong>Description:</strong> ${event.description}</p>
-                        ${!isUpcoming ? '<span class="archive-badge"><i class="fa fa-archive"></i> Archived Event</span>' : ''}
+                        ${!isUpcoming ? '<span class="archive-badge">📁 Archived Event</span>' : ''}
                     </div>
 
                     <div class="signup-details">
@@ -2393,7 +2464,7 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
 
                     ${eventSignups.length > 0 ? `
                         <div class="export-actions">
-                            <button class="btn btn-secondary" onclick="exportSignupList(${eventId})"><i class="fa fa-clipboard"></i> Copy Signup List</button>
+                            <button class="btn btn-secondary" onclick="exportSignupList(${eventId})">📋 Copy Signup List</button>
                         </div>
                     ` : ''}
                 </div>
@@ -2410,14 +2481,15 @@ function parseLocalDate(dateString) { // dateString is YYYY-MM-DD
                 alert('No signups to export');
                 return;
             }
-let exportText = `${event.title} - ${parseLocalDate(event.date).toLocaleDateString()}\n`;
-exportText += `Signups (${eventSignups.length}/${event.slots}):\n\n`;
 
+            let exportText = `${event.title} - ${parseLocalDate(event.date).toLocaleDateString()}\n`;
+            exportText += `Signups (${eventSignups.length}/${event.slots}):\n\n`;
             
             eventSignups.forEach((signup, index) => {
                 let signupEntry = `${index + 1}. ${signup.name} (${signup.email}) - Position: ${signup.positionText} - ${new Date(signup.timestamp).toLocaleString()}`;
                 if (signup.comments) {
-                    signupEntry += `\n   Note: ${signup.comments}`;
+                    signupEntry += `\n   Note:
+ ${signup.comments}`;
                 }
                 exportText += signupEntry + '\n';
             });
